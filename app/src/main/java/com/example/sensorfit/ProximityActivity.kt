@@ -1,249 +1,233 @@
 package com.example.sensorfit
 
-import android.animation.ObjectAnimator
-import android.animation.PropertyValuesHolder
-import android.animation.ValueAnimator
-import android.content.res.ColorStateList
 import android.hardware.Sensor
 import android.hardware.SensorEvent
 import android.hardware.SensorEventListener
 import android.hardware.SensorManager
-import android.os.Build
 import android.os.Bundle
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
-import android.view.View
-import android.view.animation.DecelerateInterpolator
-import androidx.annotation.ColorRes
-import androidx.annotation.StringRes
+import android.os.SystemClock
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.isVisible
 import com.example.sensorfit.databinding.ActivityProximityBinding
-import java.text.NumberFormat
-import java.util.Locale
 
 class ProximityActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var vista: ActivityProximityBinding
     private val gestor by lazy { getSystemService(SensorManager::class.java) }
     private val proximidad by lazy { gestor?.getDefaultSensor(Sensor.TYPE_PROXIMITY) }
-    private val sensorLuz by lazy { gestor?.getDefaultSensor(Sensor.TYPE_LIGHT) }
-    private val sensorSeleccionado get() = if (modoPalma) sensorLuz else proximidad
-    private val detectorPalma = DetectorPalma()
-    private val formatoLectura = NumberFormat.getNumberInstance(Locale.forLanguageTag("es-EC")).apply {
-        maximumFractionDigits = 2
-    }
-    private var modoPalma = false
-    private var deteccionSolicitada = false
-    private var escuchando = false
-    private var cercaAnterior: Boolean? = null
-    private var acercamientos = 0
-    private var palmas = 0
-    private var pulso: ObjectAnimator? = null
+    private val luz by lazy { gestor?.getDefaultSensor(Sensor.TYPE_LIGHT) }
+    private val palma = DetectorPalma()
+    private var ambiente = DetectorAmbiente()
+    private var mascota = PetStateMachine()
+    private var fuente = Fuente.NINGUNA
+    private var solicitado = true
+    private var usaLuz = false
+    private var usaProximidad = false
+    private var cm: Float? = null
+    private var lux: Float? = null
+    private var cerca: Boolean? = null
+    private var marcaLuz = -1L
+    private var marcaProx = -1L
+    private var sombra = DetectorPalma.Estado.LUZ_INSUFICIENTE
+    private val activo
+        get() = fuente != Fuente.NINGUNA
+
+    private val ahora
+        get() = SystemClock.elapsedRealtime()
+
+    private val reloj =
+        object : Runnable {
+            override fun run() {
+                if (!activo) return
+                mostrar()
+                vista.root.postDelayed(this, 100)
+            }
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         vista = ActivityProximityBinding.inflate(layoutInflater)
         mostrarPantalla(vista.root)
-
-        acercamientos = savedInstanceState?.getInt(CLAVE_TOTAL) ?: 0
-        palmas = savedInstanceState?.getInt(CLAVE_PALMAS) ?: 0
-        deteccionSolicitada = savedInstanceState?.getBoolean(CLAVE_ACTIVO) ?: false
-        modoPalma = savedInstanceState?.getBoolean(CLAVE_MODO_PALMA) ?: false
-        vista.selectorModo.check(if (modoPalma) R.id.modoPalma else R.id.modoProximidad)
-        vista.selectorModo.addOnButtonCheckedListener { _, id, seleccionado ->
-            if (seleccionado) cambiarModo(id == R.id.modoPalma)
+        savedInstanceState?.run {
+            solicitado = getBoolean("activo")
+            ambiente.noche = getBoolean("noche")
+            mascota = PetStateMachine(getInt("total"), getInt("felicidad"), getBoolean("calmado"))
         }
+        vista.root.desplegable(vista.datos, vista.panel, ::mostrar)
         vista.volver.setOnClickListener { finish() }
-        vista.activar.setOnClickListener {
-            deteccionSolicitada = true
-            iniciarEscucha()
+        vista.palma.isChecked =
+            proximidad == null || savedInstanceState?.getBoolean("palma") == true
+        vista.palma.isEnabled = proximidad != null && luz != null
+        vista.palma.setOnCheckedChangeListener { _, _ ->
+            if (activo) {
+                detener()
+                iniciar()
+            }
         }
-        vista.desactivar.setOnClickListener {
-            deteccionSolicitada = false
-            detenerEscucha()
-            mostrarEstadoSinLectura(R.string.proximidad_inactivo)
+        vista.activar.isEnabled = proximidad != null || luz != null
+        vista.activar.setOnClickListener {
+            solicitado = !activo
+            if (solicitado) iniciar()
+            else {
+                detener()
+                mostrar()
+            }
         }
         vista.reiniciar.setOnClickListener {
-            if (modoPalma) palmas = 0 else acercamientos = 0
-            mostrarTotal()
+            mascota.caricias = 0
+            mascota.felicidad = 35
+            mostrar()
         }
-        mostrarModo()
     }
 
     override fun onResume() {
         super.onResume()
-        when {
-            sensorSeleccionado == null -> mostrarSensorAusente()
-            deteccionSolicitada -> iniciarEscucha()
-            else -> mostrarEstadoSinLectura(R.string.proximidad_inactivo)
-        }
+        if (solicitado) iniciar() else mostrar()
     }
 
     override fun onPause() {
-        detenerEscucha()
+        detener()
         super.onPause()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
-        outState.putBoolean(CLAVE_ACTIVO, deteccionSolicitada)
-        outState.putInt(CLAVE_TOTAL, acercamientos)
-        outState.putInt(CLAVE_PALMAS, palmas)
-        outState.putBoolean(CLAVE_MODO_PALMA, modoPalma)
+        outState.putBoolean("activo", solicitado)
+        outState.putBoolean("palma", vista.palma.isChecked)
+        outState.putBoolean("noche", ambiente.noche)
+        outState.putBoolean("calmado", mascota.calmado)
+        outState.putInt("total", mascota.caricias)
+        outState.putInt("felicidad", mascota.felicidad)
         super.onSaveInstanceState(outState)
     }
 
-    private fun cambiarModo(usarPalma: Boolean) {
-        if (modoPalma == usarPalma) return
-        deteccionSolicitada = false
-        detenerEscucha()
-        modoPalma = usarPalma
-        mostrarModo()
-        if (sensorSeleccionado == null) {
-            mostrarSensorAusente()
-        } else {
-            mostrarEstadoSinLectura(R.string.proximidad_inactivo)
-        }
+    private fun iniciar() {
+        if (activo) return
+        fun registrar(sensor: Sensor?) =
+            sensor != null &&
+                gestor?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL) == true
+        usaProximidad = registrar(proximidad)
+        usaLuz = registrar(luz)
+        fuente = Fuente.elegir(usaProximidad, usaLuz, vista.palma.isChecked)
+        ambiente = DetectorAmbiente(noche = usaLuz && ambiente.noche)
+        mascota.iniciar(ahora, ambiente.noche)
+        palma.reiniciar()
+        sombra = DetectorPalma.Estado.LUZ_INSUFICIENTE
+        vista.mascota.animar = activo
+        if (activo) reloj.run() else mostrar()
     }
 
-    private fun mostrarModo() {
-        vista.etiquetaLectura.setText(if (modoPalma) R.string.luz_ambiental else R.string.distancia_sensor)
-        vista.notaSensor.setText(if (modoPalma) R.string.nota_palma else R.string.nota_proximidad)
-        vista.etiquetaTotal.setText(if (modoPalma) R.string.palmas_detectadas else R.string.acercamientos)
-        vista.reiniciar.setText(
-            if (modoPalma) R.string.titulo_reiniciar_palmas else R.string.titulo_reiniciar_proximidad
-        )
-        mostrarTotal()
+    private fun detener() {
+        gestor?.unregisterListener(this)
+        vista.root.removeCallbacks(reloj)
+        vista.mascota.animar = false
+        fuente = Fuente.NINGUNA
+        cm = null
+        lux = null
+        cerca = null
+        marcaLuz = -1
+        marcaProx = -1
+        usaLuz = false
+        usaProximidad = false
     }
 
-    private fun iniciarEscucha() {
-        val sensor = sensorSeleccionado ?: return
-        if (escuchando) return
-
-        cercaAnterior = null
-        detectorPalma.reiniciar()
-        escuchando = gestor?.registerListener(this, sensor, SensorManager.SENSOR_DELAY_NORMAL) == true
-        if (!escuchando) {
-            deteccionSolicitada = false
-            mostrarEstadoSinLectura(R.string.proximidad_error)
-            return
-        }
-        mostrarEstadoSinLectura(if (modoPalma) R.string.palma_esperando else R.string.proximidad_esperando)
-    }
-
-    private fun detenerEscucha() {
-        if (escuchando) gestor?.unregisterListener(this)
-        escuchando = false
-        cercaAnterior = null
-        detenerPulso()
-    }
+    private fun cubierta() = cerca == true || (fuente == Fuente.PALMA && mascota.cerca == true)
 
     override fun onSensorChanged(event: SensorEvent) {
-        if (!escuchando || event.sensor.type != sensorSeleccionado?.type) return
-        val lectura = event.values.firstOrNull() ?: return
-        if (!lectura.isFinite() || lectura < 0f) return
-
-        if (modoPalma) {
-            vista.lecturaProximidad.text = getString(R.string.valor_lux, formatoLectura.format(lectura))
-            when (detectorPalma.evaluar(lectura)) {
-                DetectorPalma.Estado.LUZ_INSUFICIENTE ->
-                    pintarEstado(R.string.palma_poca_luz, R.color.celeste)
-                DetectorPalma.Estado.DESCUBIERTO -> mostrarDeteccion(cerca = false)
-                DetectorPalma.Estado.CUBIERTO -> mostrarDeteccion(cerca = true)
+        val valor = event.values.firstOrNull() ?: return
+        if (!activo || valor < 0f || !valor.isFinite()) return
+        val ns = event.timestamp
+        val contacto =
+            when (event.sensor.type) {
+                Sensor.TYPE_PROXIMITY -> {
+                    if (!usaProximidad || ns <= marcaProx) return
+                    marcaProx = ns
+                    cm = valor
+                    cerca = valor < minOf(5f, event.sensor.maximumRange)
+                    if (fuente == Fuente.PROXIMIDAD) cerca else null
+                }
+                Sensor.TYPE_LIGHT -> {
+                    if (!usaLuz || ns <= marcaLuz) return
+                    marcaLuz = ns
+                    lux = valor
+                    sombra = palma.evaluar(valor)
+                    if (fuente == Fuente.PALMA && sombra != DetectorPalma.Estado.LUZ_INSUFICIENTE)
+                        sombra == DetectorPalma.Estado.CUBIERTO
+                    else null
+                }
+                else -> return
             }
-            return
-        }
-        // En sensores binarios, el valor lejano equivale al alcance máximo.
-        vista.lecturaProximidad.text = getString(R.string.valor_cm, formatoLectura.format(lectura))
-        mostrarDeteccion(cerca = lectura < event.sensor.maximumRange)
-    }
-
-    private fun mostrarDeteccion(cerca: Boolean) {
-        if (cerca == cercaAnterior) return
-
-        // La primera lectura establece el estado. Solo contamos cada nuevo acercamiento o cobertura.
-        if (cerca && cercaAnterior == false) {
-            if (modoPalma) palmas++ else acercamientos++
-            mostrarTotal()
-            vibrar()
-        }
-        cercaAnterior = cerca
-        val estado = when {
-            modoPalma && cerca -> R.string.palma_detectada
-            modoPalma -> R.string.sensor_descubierto
-            cerca -> R.string.objeto_cercano
-            else -> R.string.objeto_lejano
-        }
-        pintarEstado(estado, if (cerca) R.color.alerta else R.color.verde)
-        iniciarPulso(cerca)
+        if (contacto != null && mascota.mano(contacto, ahora)) pulso(35)
+        if (cubierta()) ambiente.actualizar(lux, true, ahora)
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
 
-    private fun mostrarSensorAusente() {
-        mostrarEstadoSinLectura(if (modoPalma) R.string.luz_ausente else R.string.proximidad_ausente)
-    }
-
-    private fun mostrarEstadoSinLectura(@StringRes estado: Int) {
-        pintarEstado(estado, R.color.celeste)
-        vista.lecturaProximidad.setText(R.string.sin_lectura)
-        vista.activar.isEnabled = sensorSeleccionado != null && !escuchando
-        vista.desactivar.isEnabled = escuchando
-    }
-
-    private fun pintarEstado(@StringRes estado: Int, @ColorRes color: Int) {
-        val tinte = ColorStateList.valueOf(getColor(color))
-        vista.estadoProximidad.setText(estado)
-        vista.estadoProximidad.setTextColor(tinte)
-        vista.iconoProximidad.imageTintList = tinte
-        vista.ondasFijas.imageTintList = tinte
-        vista.ondaAnimada.imageTintList = tinte
-    }
-
-    private fun mostrarTotal() {
-        val total = if (modoPalma) palmas else acercamientos
-        vista.totalAcercamientos.text = getString(R.string.total_acercamientos, total)
-        vista.reiniciar.isEnabled = total > 0
-    }
-
-    private fun iniciarPulso(cerca: Boolean) {
-        detenerPulso()
-        if (!ValueAnimator.areAnimatorsEnabled()) return
-
-        pulso = ObjectAnimator.ofPropertyValuesHolder(
-            vista.ondaAnimada,
-            PropertyValuesHolder.ofFloat(View.SCALE_X, 0.68f, 1f),
-            PropertyValuesHolder.ofFloat(View.SCALE_Y, 0.68f, 1f),
-            PropertyValuesHolder.ofFloat(View.ALPHA, 0.55f, 0f)
-        ).apply {
-            duration = if (cerca) 850 else 1700
-            interpolator = DecelerateInterpolator()
-            repeatCount = ValueAnimator.INFINITE
-            start()
+    private fun mostrar() =
+        with(vista) {
+            val ms = ahora
+            val noche = ambiente.actualizar(lux, cubierta(), ms)
+            val estado =
+                if (activo) this@ProximityActivity.mascota.estado(ms, noche) else Emocion.NEUTRAL
+            val perro = this@ProximityActivity.mascota
+            mascota.emocion = estado
+            mascota.contacto = activo && perro.cerca == true
+            mascota.noche = noche
+            if (!activo) mascota.invalidate()
+            val contexto =
+                when {
+                    !usaLuz -> "Escena fija"
+                    lux == null -> "Midiendo luz"
+                    noche -> "Ambiente oscuro"
+                    else -> "Ambiente claro"
+                }
+            emocion.actualizarTexto(getString(R.string.disponibilidad, estado.nombre, contexto))
+            val consejo =
+                when {
+                    !activar.isEnabled -> "No hay sensores compatibles en este dispositivo."
+                    !activo && solicitado ->
+                        "No se pudieron activar los sensores. Vuelve a intentarlo."
+                    !activo -> "Activa los sensores para interactuar con Milo."
+                    fuente == Fuente.PALMA ->
+                        when (sombra) {
+                            DetectorPalma.Estado.CUBIERTO ->
+                                "Palma detectada con luz. Retira la mano para repetir."
+                            DetectorPalma.Estado.DESCUBIERTO ->
+                                "Palma por luz · Cubre el sensor con la mano."
+                            else -> "Palma por luz · Deja el sensor libre con suficiente luz."
+                        }
+                    perro.cerca == true -> "Proximidad · Retira la mano para terminar la caricia."
+                    else -> "Proximidad · Acerca la mano a la parte superior del teléfono."
+                }
+            instruccion.actualizarTexto(consejo)
+            total.actualizarTexto(getString(R.string.balance, perro.felicidad, perro.caricias))
+            if (felicidad.progress != perro.felicidad)
+                felicidad.setProgressCompat(perro.felicidad, activo)
+            activar.actualizarTexto(if (activo) R.string.desactivar else R.string.activar)
+            reiniciar.isEnabled = perro.caricias > 0
+            if (panel.isVisible || !activo) {
+                val distancia =
+                    when (cerca) {
+                        true -> "Cercano"
+                        false -> "Lejano"
+                        null -> "Sin lectura"
+                    }
+                val palmaTexto =
+                    when {
+                        !usaLuz -> "Sin lectura"
+                        sombra == DetectorPalma.Estado.CUBIERTO -> "Cubierto"
+                        sombra == DetectorPalma.Estado.DESCUBIERTO -> "Descubierto"
+                        else -> "Falta luz"
+                    }
+                lecturas.actualizarTexto(
+                    listOf(
+                            disponibilidad(R.string.proximidad, proximidad != null),
+                            "$distancia · ${cm.lectura()} cm",
+                            disponibilidad(R.string.luz, luz != null),
+                            "${lux.lectura()} lx · $contexto",
+                            "Palma por luz · $palmaTexto",
+                            "Interacciones · ${perro.caricias}",
+                        )
+                        .joinToString("\n")
+                )
+            }
         }
-    }
-
-    private fun detenerPulso() {
-        pulso?.cancel()
-        pulso = null
-        vista.ondaAnimada.alpha = 0f
-    }
-
-    @Suppress("DEPRECATION")
-    private fun vibrar() {
-        val vibrador = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            getSystemService(VibratorManager::class.java)?.defaultVibrator
-        } else {
-            getSystemService(Vibrator::class.java)
-        }
-        if (vibrador?.hasVibrator() == true) {
-            vibrador.vibrate(VibrationEffect.createOneShot(80, VibrationEffect.DEFAULT_AMPLITUDE))
-        }
-    }
-
-    private companion object {
-        const val CLAVE_TOTAL = "acercamientos"
-        const val CLAVE_PALMAS = "palmas"
-        const val CLAVE_MODO_PALMA = "modo_palma"
-        const val CLAVE_ACTIVO = "deteccion_activa"
-    }
 }

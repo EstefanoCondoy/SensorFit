@@ -1,100 +1,86 @@
 # SensorFit
 
-SensorFit es una aplicación Android para la **Tarea 06 · Sensores**. Permite contar pasos con el acelerómetro del teléfono y detectar cuándo una mano u objeto se acerca al sensor de proximidad. Está hecha en Kotlin con interfaces XML y Material Design. Las pantallas se abren con Intents y las mediciones se procesan en el dispositivo.
+**Tu movimiento. Tu control.** Aplicación académica Android para experimentar con cuatro sensores desde tres módulos. El menú comprueba qué sensores ofrece el dispositivo. Cada módulo explica cómo interactuar y tiene un panel de datos desplegable. La aplicación funciona sin conexión.
 
-## Pantallas
+| Inicio | Motion | Pet | Dodge |
+| --- | --- | --- | --- |
+| <img src="docs/inicio.png" width="200" alt="Menú y disponibilidad de los sensores"> | <img src="docs/motion.png" width="200" alt="Contador deportivo"> | <img src="docs/pet.png" width="200" alt="Milo durante una caricia"> | <img src="docs/dodge.png" width="200" alt="Partida en tres carriles"> |
 
-| Pantalla | Función |
-| --- | --- |
-| Inicio | Presenta la aplicación y permite abrir cualquiera de las dos funciones. |
-| Contador de pasos | Muestra los pasos de hoy, el avance hacia 10.000, los ejes X, Y y Z y dos estimaciones. Permite iniciar, pausar y reiniciar el conteo. |
-| Detector de proximidad | Muestra el estado, el valor en centímetros y los acercamientos de la sesión. Cambia a rojo al detectar un objeto cercano, a verde al detectarlo lejano y vibra brevemente en cada acercamiento nuevo. |
+Capturas de la aplicación en un emulador Android 36 con sensores simulados.
 
-Dentro de **Detector de proximidad** también está el modo opcional **Palma (luz)**. Selecciónalo, pulsa **Activar** con la parte superior de la pantalla libre y espera a que aparezca «Sensor descubierto». Cubre esa zona con la palma hasta que aparezca «Palma detectada» y retírala para volver a intentarlo. Este modo usa `TYPE_LIGHT`, muestra lux y registra cada caída marcada de luz, que también puede producirse al hacer sombra. Si cambia la iluminación del lugar, desactívalo y vuelve a activarlo con el teléfono descubierto.
+## Compilar e instalar
 
-## Abrir y ejecutar en Android Studio
+Abre el directorio que contiene `settings.gradle.kts` en Android Studio. El proyecto usa Gradle 9.6.0, Android Gradle Plugin 9.5.3, JDK 25 para el proceso de Gradle, compatibilidad Java 11, SDK 37 y Android 8.0 (API 26) como mínimo. Configura el SDK mediante Android Studio o `local.properties`. La primera compilación puede descargar herramientas y dependencias.
 
-1. Abre la carpeta raíz `SensorFit` desde **File > Open**. Es la que contiene `settings.gradle.kts` y `gradlew.bat`.
-2. Usa una versión de Android Studio compatible con Android Gradle Plugin 9.5 y con el SDK de Android 17 (API 37). En **Tools > SDK Manager**, comprueba que tienes instalada la plataforma API 37. El proyecto usa Gradle 9.6, JDK 25 para ejecutar Gradle y admite teléfonos con Android 8.0 (API 26) o posterior.
-3. En **Settings > Build, Execution, Deployment > Build Tools > Gradle**, selecciona el JDK integrado de Android Studio si es la versión 25. Si tu Android Studio incluye otra versión, selecciona un JDK 25 instalado. Sincroniza el proyecto. La primera sincronización puede requerir internet para descargar herramientas y dependencias.
-4. Selecciona la configuración **app** y el dispositivo. Presiona **Run**. Un teléfono físico permite comprobar la marcha, la cercanía y la vibración.
-
-[Configuración del SDK de Android](https://developer.android.com/about/versions/17/setup-sdk)
-
-## Instalar en un teléfono
-
-Conecta el teléfono con un cable USB de datos. En el teléfono, habilita **Opciones de desarrollador** tocando varias veces **Número de compilación**, activa **Depuración USB** y acepta la solicitud de autorización. Selecciona el teléfono en Android Studio y presiona **Run**.
-
-Si ya tienes un APK generado, puedes copiarlo al teléfono y abrirlo desde **Archivos**. Si Android lo solicita, permite que esa aplicación instale el APK. Si tienes ADB configurado, también puedes instalar el APK de depuración desde la computadora.
-
-```powershell
-adb install -r .\app\build\outputs\apk\debug\app-debug.apk
-```
-
-[Ejecutar aplicaciones en un dispositivo físico](https://developer.android.com/studio/run/device)
-
-## Generar el APK
-
-Desde la terminal PowerShell de Android Studio, ubicada en la raíz del proyecto, ejecuta:
+En PowerShell, desde la raíz del proyecto, ejecuta las tareas que necesites.
 
 ```powershell
 .\gradlew.bat :app:assembleDebug
+.\gradlew.bat :app:testDebugUnitTest
+.\gradlew.bat :app:lintDebug
+.\gradlew.bat :app:connectedDebugAndroidTest
 ```
 
-El archivo se genera en `app/build/outputs/apk/debug/app-debug.apk`. Ese APK se firma automáticamente con una clave de depuración y sirve para instalar y presentar la tarea. También puedes generarlo desde **Build > Generate App Bundles or APKs > Generate APKs** con la variante `debug`. Para un APK de publicación, usa **Build > Generate Signed App Bundle or APK**, elige **APK** y firma la variante `release` con tu propia clave.
+La última tarea requiere un dispositivo o emulador conectado. Los informes locales están en `app/build/reports/`. En Windows, si el proceso de pruebas lanza `ClassNotFoundException` para todas las clases en una ruta con tildes, ejecuta `.\probar-en-windows.ps1`. El script ejecuta la misma tarea unitaria en una copia temporal sin tildes, copia los informes de vuelta y elimina la copia. También puedes abrir el proyecto en una ruta ASCII.
 
-[Generar un APK con Gradle](https://developer.android.com/build/building-cmdline)
+El APK firmado para depuración queda en **`app/build/outputs/apk/debug/app-debug.apk`**. Usa el botón de ejecución de Android Studio o conecta el teléfono con depuración USB y autoriza la conexión. Con las herramientas de plataforma del SDK en el PATH puedes instalarlo así.
 
-## Subir el código a GitHub
-
-Crea un repositorio vacío llamado `SensorFit` en tu cuenta de GitHub. En la terminal, desde la carpeta raíz del proyecto, ejecuta los siguientes comandos. Cambia `TU_USUARIO` por tu usuario de GitHub.
-
-```bash
-git init -b main
-git add .
-git status --short
-git commit -m "Crear SensorFit con acelerómetro y proximidad"
-git remote add origin https://github.com/TU_USUARIO/SensorFit.git
-git push -u origin main
+```powershell
+adb devices
+adb install -r .\app\build\outputs\apk\debug\app-debug.apk
 ```
 
-Revisa la lista de `git status` antes del commit. El archivo `local.properties`, los archivos generados y las claves de firma están excluidos por `.gitignore`. El Gradle Wrapper sí debe incluirse para que otras personas puedan compilar.
+## Guía de demostración
 
-[Subir un proyecto local a GitHub](https://docs.github.com/es/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github)
+| Experiencia | Sensor Android | Lecturas |
+| --- | --- | --- |
+| Motion | `TYPE_ACCELEROMETER` | Aceleración X, Y, Z en m/s², incluida la gravedad |
+| Pet | `TYPE_PROXIMITY` | Distancia reportada en cm, a menudo binaria |
+| Pet y modo palma | `TYPE_LIGHT` | Iluminancia en lux (lx) |
+| Dodge | `TYPE_GYROSCOPE` | Velocidad angular X, Y, Z en rad/s. Giro relativo integrado en grados |
 
-## Cómo explicarlo en la exposición
+### Motion
 
-### Acelerómetro
+1. Pulsa **Iniciar** y camina con el teléfono en el bolsillo. Cambia el ritmo y detente. El personaje y las capas del paisaje reaccionan a los pasos aceptados. Tras unos dos segundos de silencio vuelve al reposo.
+2. Abre **Ver datos del sensor**. La gráfica muestra los tres ejes, el impulso y las marcas de pasos en los últimos seis segundos. El búfer circular admite 360 muestras.
+3. Pulsa **Pausar** y vuelve a abrir Motion para comprobar que el total diario se conserva. **Reiniciar** pone a cero el día actual. Hay celebraciones al llegar a diez pasos, cada mil y al completar la meta de 10.000.
 
-> El acelerómetro nos entrega tres valores en metros por segundo al cuadrado, uno por eje. Calculamos la magnitud de esos tres valores y restamos una referencia suavizada que sigue la gravedad. Cada paso produce un pico en la señal. El programa lo cuenta cuando supera 1,6 m/s², cuando el detector se ha rearmado al bajar de 0,55 m/s² y cuando han pasado al menos 300 ms desde el paso anterior.
+`DetectorPasos` resta a la magnitud una referencia de gravedad suavizada. Un impulso de al menos 1,6 m/s² cuenta si el detector se rearmó por debajo o al nivel de 0,55 m/s² y han pasado 300 ms. Esto limita el conteo a unos 200 pasos/min. `DetectorCadencia` usa hasta doce pasos en cuatro segundos, suaviza las estimaciones sucesivas con un peso de 0,45 y aplica un margen descendente de 5 pasos/min. El primer paso activa la caminata, el segundo permite estimar un intervalo. Los umbrales iniciales de trote y carrera son 110 y 150 pasos/min.
 
-La distancia usa **0,75 m por paso** y el gasto usa **0,04 kcal por paso**. Son estimaciones con valores fijos. Prueba el conteo con el celular en el bolsillo y a un ritmo regular. Los movimientos bruscos pueden producir picos similares a los de un paso. El total y la fecha se guardan en `SharedPreferences`. Al cambiar el día del teléfono empieza un conteo nuevo.
+La distancia supone 0,75 m por paso y la energía 0,04 kcal por paso. La colocación, las sacudidas y la marcha pueden alterar las estimaciones. La fecha local y el total se conservan en `SharedPreferences` y se comprueba el cambio de día.
 
-### Proximidad
+### Pet
 
-> El sensor reporta un valor en centímetros. La aplicación compara la lectura con el alcance máximo del sensor. Cuando la lectura llega al máximo, muestra «Objeto lejano». Cuando es menor, muestra «Objeto cercano». La primera lectura fija el estado inicial. Cada cambio de lejano a cercano suma uno y activa una vibración breve. Mantener el sensor cubierto conserva el total.
+1. Abre Pet con la zona superior del teléfono libre. Acerca la mano, mantenla y retírala. Una transición de lejos a cerca suma una caricia y ocho puntos de felicidad hasta 100. La primera lectura fija la referencia. Prueba varios acercamientos seguidos y deja a Milo esperando unos veinte segundos.
+2. Baja la luz de la habitación con la mano retirada. Al oscurecer, Milo se asusta. Acarícialo durante 1,5 s para calmarlo y durante 5,5 s para que se duerma. Retira la mano y vuelve a iluminar la habitación.
+3. En el panel técnico revisa la proximidad, los lux, el ambiente y el total. Para probar **Usar palma con el sensor de luz**, activa el interruptor con el sensor descubierto y cúbrelo. Desactiva y reactiva la detección para renovar la referencia.
 
-### Ciclo de vida
+`PetStateMachine` elige una sola emoción. La proximidad considera cerca una lectura inferior al menor valor entre 5 cm y el alcance máximo. No mide la posición de la mano. `DetectorAmbiente` suaviza la luz y exige 1,2 s de persistencia por debajo de 10 lx o por encima de 25 lx. En la banda intermedia mantiene la escena. Congela la decisión al cubrir y espera 800 ms tras descubrir. Los umbrales son ajustables en el constructor. El paisaje representa la luz ambiental, sin consultar la hora.
 
-Las Activities usan `SensorManager` y reciben mediciones mediante `SensorEventListener`. Se registran al iniciar o activar la función y se liberan al pausarla, desactivarla o salir de la pantalla. Si la función estaba activa y se vuelve a la misma pantalla, `onResume` reanuda la escucha. Si falta un sensor, se muestra un mensaje y su botón queda deshabilitado. El único permiso declarado es `VIBRATE`.
+`DetectorPalma` toma como referencia una lectura de al menos 5 lx. Detecta cobertura al bajar al 40 % y se rearma al recuperar el 65 %. Solo la fuente seleccionada puede contar caricias. Sin proximidad se selecciona palma automáticamente. Una sombra o un cambio de iluminación pueden confundirse con una palma y mantener congelada la escena hasta recuperar la luz. Sin fotómetro la escena queda fija. Sin ambos sensores se desactiva la interacción.
 
-## Pruebas para la demostración
+### Dodge
 
-1. Abre **Contador de pasos** y pulsa **Iniciar**. Camina unos pasos y comprueba que el total, las lecturas y las estimaciones se actualizan.
-2. Pulsa **Pausar** y camina de nuevo. El total debe mantenerse. Regresa al menú, vuelve a abrir la pantalla y comprueba que se recupera el total. Pulsa **Reiniciar conteo** para dejarlo en cero.
-3. Abre **Detector de proximidad**, deja el sensor descubierto y pulsa **Activar**. Acerca la mano a la zona superior de la pantalla. Comprueba el cambio a rojo, la vibración y que el total aumenta una sola vez mientras mantienes la mano cerca.
-4. Retira la mano para volver al verde. Acércala nuevamente para sumar otra detección. Prueba los botones de reinicio y desactivación.
+1. Mantén el teléfono vertical, pulsa **Jugar** y quédate quieto unos 900 ms. Durante la cuenta regresiva prueba a girarlo como un volante. Enderézalo para volver al centro.
+2. Evita los carriles señalados antes de que lleguen los pulsos, cajas, guantes y barreras. Una barrera deja una sola salida. Hay tres vidas y 1,6 s de protección al recibir un impacto.
+3. Abre los datos para ver el nombre del giroscopio, sus tres ejes, el sesgo Z, la calibración, el giro y el carril. Ajusta la sensibilidad entre 14° y 4°. Usa **Recalibrar** si el centro se desplaza.
+4. Prueba **Pausar**, cambia de aplicación y vuelve. **Reanudar** repite la calibración y la cuenta. Al terminar puedes volver a jugar. El récord y la sensibilidad se guardan localmente.
 
-Las pruebas unitarias de los detectores de pasos y de palma pueden ejecutarse con `.\gradlew.bat :app:testDebugUnitTest`.
+`DetectorGiroscopio` estima la media de Z en reposo, resta ese sesgo, aplica una zona muerta de 0,025 rad/s y un filtro de primer orden. Integra por trapecios con el intervalo entre marcas de `SensorEvent.timestamp`. Z positivo es antihorario, por lo que la interfaz invierte el signo para expresar un giro a la derecha como positivo. El umbral inicial es ±8° y el retorno se produce al 60 % del umbral. Una discontinuidad superior a 300 ms reinicia la calibración. El giro es relativo y acumula deriva. El desplazamiento lineal no selecciona carriles. Sin giroscopio el juego queda deshabilitado.
 
-## Archivos principales
+`DodgeGameEngine` otorga 10 puntos por segundo y 25 por esquiva. La dificultad aumenta cada 15 s hasta el nivel 8. `Generador` separa las oleadas y garantiza un carril libre. `Colisiones` comprueba la posición lateral y la ventana de impacto en subpasos de hasta 1/90 s. El motor limita a 250 ms el avance de un fotograma tardío.
 
-| Archivo | Responsabilidad |
-| --- | --- |
-| `MainActivity.kt` | Navegación entre las pantallas. |
-| `StepCounterActivity.kt` | Lecturas del acelerómetro, meta diaria, estimaciones y almacenamiento. |
-| `DetectorPasos.kt` | Filtro y detección de picos. |
-| `ProximityActivity.kt` | Lecturas de proximidad, transiciones, ondas y vibración. |
-| `app/src/main/res/layout` | Interfaces XML de las tres pantallas. |
-| `app/src/main/res/values` y `drawable` | Textos, colores, tema, estilos e iconos. |
-| `AndroidManifest.xml` | Activities, sensores opcionales y permiso de vibración. |
+## Arquitectura y ciclo de vida
+
+El código está en `app/src/main/java/com/example/sensorfit/`. Kotlin, Activities e Intents enlazan las pantallas XML con ViewBinding y Material Design. Los detectores, las emociones y el motor son independientes de Android. `Escena`, `MotionSceneView`, `PetAnimationView`, `GraficaView` y `DodgeGameView` dibujan con Canvas, Paint y trazados locales. Las ilustraciones del menú reutilizan los personajes.
+
+- Los cuatro sensores son opcionales en el manifiesto. El único permiso solicitado por la app es `VIBRATE`.
+- Motion solicita muestras cada 20 ms y Dodge cada 16.667 µs. Pet solicita la frecuencia normal y procesa los cambios de luz y proximidad por separado. Las frecuencias reales dependen del teléfono. Se descartan valores no finitos, lecturas negativas de luz o distancia y eventos fuera de orden.
+- Las pantallas separan la adquisición de los refrescos de texto de 8 a 10 Hz. El dibujo usa `postInvalidateOnAnimation` y tiempo transcurrido. Las imágenes del menú son estáticas.
+- Al pausar o salir se liberan los listeners y se detienen los refrescos. Motion y Pet recuperan la intención de uso al reanudar. No hay conteo en segundo plano. Dodge se pausa también al perder el foco, conserva la partida en un `ViewModel` durante cambios de configuración y requiere reanudación explícita. Si Android termina el proceso, la partida en curso se pierde.
+
+## Validación
+
+Las pruebas en `app/src/test` incluyen secuencias sintéticas de aceleración, luz, proximidad y velocidad angular, transiciones de estado y partidas con semillas reproducibles. Las pruebas en `app/src/androidTest` comprueban el paquete y la navegación por las tres pantallas y sus paneles técnicos.
+
+La comprobación en emulador permite reproducir señales y revisar la interfaz. En un teléfono real aún hay que contrastar la precisión del conteo, el alcance de proximidad, los umbrales de luz, el sentido y la deriva del giro, la vibración y la fluidez. No se han medido FPS.

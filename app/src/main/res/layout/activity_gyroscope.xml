@@ -1,0 +1,96 @@
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true"
+    android:id="@+id/scroll">
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        <LinearLayout style="@style/Columna"
+            android:paddingHorizontal="18dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="24dp"
+            android:layout_width="0dp"
+            app:layout_constraintWidth_max="560dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+            <LinearLayout style="@style/Fila">
+                <ImageButton
+                    android:id="@+id/volver"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_atras"
+                    android:contentDescription="@string/volver"
+                    app:tint="@color/oliva" />
+                <TextView style="@style/Titulo"
+                    android:text="@string/titulo_juego"
+                    android:textColor="@color/oliva" />
+            </LinearLayout>
+            <LinearLayout style="@style/Fila">
+                <TextView
+                    android:id="@+id/vidas" style="@style/Dato"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:textColor="@color/oliva" />
+                <TextView
+                    android:id="@+id/puntos" style="@style/Dato"
+                    android:layout_width="wrap_content" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/record" style="@style/Cuerpo" />
+            <com.google.android.material.card.MaterialCardView style="@style/Tarjeta">
+                <com.example.sensorfit.DodgeGameView
+                    android:id="@+id/juego"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/alto_dodge"
+                    android:keepScreenOn="false" />
+            </com.google.android.material.card.MaterialCardView>
+            <TextView
+                android:id="@+id/instruccion" style="@style/Cuerpo"
+                android:text="@string/girar"
+                android:layout_marginTop="10dp" />
+            <LinearLayout style="@style/Fila"
+                android:layout_marginTop="10dp">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/accion" style="@style/Accion"
+                    android:text="@string/jugar"
+                    app:backgroundTint="@color/oliva" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/calibrar" style="@style/Secundario"
+                    android:text="@string/recalibrar"
+                    android:textColor="@color/oliva" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/sensibilidad" style="@style/Cuerpo"
+                android:layout_marginTop="6dp" />
+            <com.google.android.material.slider.Slider
+                android:id="@+id/ajuste"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:valueFrom="1"
+                android:valueTo="11"
+                android:stepSize="1"
+                android:value="7"
+                app:thumbColor="@color/oliva"
+                app:trackColorActive="@color/oliva" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/datos" style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/datos"
+                app:icon="@drawable/ic_avanzar"
+                app:iconGravity="textEnd" />
+            <LinearLayout style="@style/Panel"
+                android:id="@+id/panel"
+                android:visibility="gone">
+                <TextView
+                    android:id="@+id/lecturas" style="@style/Cuerpo" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>

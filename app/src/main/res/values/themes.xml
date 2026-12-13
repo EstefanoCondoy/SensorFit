@@ -14,6 +14,5 @@
         <item name="android:windowBackground">@color/fondo</item>
         <item name="android:colorAccent">@color/celeste</item>
         <item name="android:windowLightStatusBar">false</item>
-        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

@@ -1,0 +1,5 @@
+<resources>
+    <dimen name="alto_motion">144dp</dimen>
+    <dimen name="alto_pet">152dp</dimen>
+    <dimen name="alto_dodge">232dp</dimen>
+</resources>

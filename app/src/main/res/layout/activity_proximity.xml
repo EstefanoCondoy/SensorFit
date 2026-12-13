@@ -1,214 +1,96 @@
-<?xml version="1.0" encoding="utf-8"?>
 <ScrollView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/fondo"
     android:fillViewport="true"
-    android:scrollbarStyle="outsideInset"
-    tools:context=".ProximityActivity">
-
+    android:id="@+id/scroll">
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content">
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="22dp"
+        <LinearLayout style="@style/Columna"
+            android:paddingHorizontal="18dp"
             android:paddingTop="12dp"
             android:paddingBottom="24dp"
-            app:layout_constraintEnd_toEndOf="parent"
+            android:layout_width="0dp"
+            app:layout_constraintWidth_max="560dp"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintWidth_max="560dp">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/volver"
-                style="@style/BotonSensorFitVolver"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/volver_menu" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/titulo_proximidad"
-                android:textAppearance="@style/TextoSensorFitTitulo"
-                android:layout_marginBottom="12dp"
-                android:accessibilityHeading="true" />
-
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/selectorModo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="12dp"
-                app:selectionRequired="true"
-                app:singleSelection="true">
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/modoProximidad"
-                    style="@style/BotonSensorFitContorno"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/modo_proximidad" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/modoPalma"
-                    style="@style/BotonSensorFitContorno"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/modo_palma" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
-
-            <com.google.android.material.card.MaterialCardView
-                style="@style/TarjetaSensorFit"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="center_horizontal"
-                    android:padding="16dp">
-
-                    <FrameLayout
-                        android:layout_width="176dp"
-                        android:layout_height="176dp"
-                        android:importantForAccessibility="noHideDescendants">
-
-                        <ImageView
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ondas_fijas"
-                            android:id="@+id/ondasFijas"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent" />
-
-                        <ImageView
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/onda_animada"
-                            android:id="@+id/ondaAnimada"
-                            android:layout_width="match_parent"
-                            android:layout_height="match_parent"
-                            android:alpha="0" />
-
-                        <ImageView
-                            android:importantForAccessibility="no"
-                            android:src="@drawable/ic_proximidad"
-                            android:id="@+id/iconoProximidad"
-                            android:layout_width="54dp"
-                            android:layout_height="54dp"
-                            android:layout_gravity="center" />
-                    </FrameLayout>
-
-                    <TextView
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+            <LinearLayout style="@style/Fila">
+                <ImageButton
+                    android:id="@+id/volver"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_atras"
+                    android:contentDescription="@string/volver"
+                    app:tint="@color/violeta" />
+                <TextView style="@style/Titulo"
+                    android:text="@string/titulo_mascota"
+                    android:textColor="@color/violeta" />
+            </LinearLayout>
+            <com.google.android.material.card.MaterialCardView style="@style/Tarjeta">
+                <LinearLayout style="@style/Columna">
+                    <com.example.sensorfit.PetAnimationView
+                        android:id="@+id/mascota"
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/proximidad_inactivo"
-                        android:textAppearance="@style/TextoSensorFitDato"
-                        android:id="@+id/estadoProximidad"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center"
-                        android:accessibilityLiveRegion="polite"
-                        android:textColor="@color/celeste" />
-
-                    <TextView
-                        android:id="@+id/etiquetaLectura"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/distancia_sensor"
-                        android:textAppearance="@style/TextoSensorFitCuerpo"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/sin_lectura"
-                        android:textAppearance="@style/TextoSensorFitDato"
-                        android:id="@+id/lecturaProximidad"
-                        android:gravity="center" />
-
-                    <TextView
-                        android:id="@+id/notaSensor"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:text="@string/nota_proximidad"
-                        android:textAppearance="@style/TextoSensorFitCuerpo"
-                        android:layout_marginTop="6dp"
-                        android:gravity="center" />
+                        android:layout_height="@dimen/alto_pet" />
+                    <LinearLayout style="@style/Columna"
+                        android:padding="16dp">
+                        <TextView
+                            android:id="@+id/emocion" style="@style/Dato"
+                            android:textColor="@color/violeta" />
+                        <TextView
+                            android:id="@+id/instruccion" style="@style/Cuerpo"
+                            android:layout_marginTop="6dp" />
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:baselineAligned="false"
-                android:layout_marginTop="12dp"
-                android:background="@drawable/fondo_dato"
-                android:gravity="center_vertical"
-                android:paddingHorizontal="16dp"
-                android:paddingVertical="10dp">
-
+            <LinearLayout style="@style/Panel">
                 <TextView
-                    android:id="@+id/etiquetaTotal"
-                    android:layout_width="0dp"
+                    android:id="@+id/total" style="@style/Dato" />
+                <com.google.android.material.progressindicator.LinearProgressIndicator
+                    android:id="@+id/felicidad"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/acercamientos"
-                    android:textAppearance="@style/TextoSensorFitSeccion"
-                    android:layout_weight="1" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/cero"
-                    android:textAppearance="@style/TextoSensorFitDato"
-                    android:id="@+id/totalAcercamientos"
-                    android:layout_marginStart="10dp"
-                    android:textColor="@color/celeste" />
+                    android:layout_marginTop="12dp"
+                    app:indicatorColor="@color/violeta"
+                    app:trackColor="@color/borde"
+                    app:trackThickness="9dp"
+                    app:trackCornerRadius="4dp" />
             </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal"
-                android:baselineAligned="false"
-                android:layout_marginTop="12dp">
-
+            <LinearLayout style="@style/Fila"
+                android:layout_marginTop="10dp">
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/activar"
-                    style="@style/BotonSensorFit"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:text="@string/titulo_activar"
-                    android:layout_weight="1" />
-
+                    android:id="@+id/activar" style="@style/Accion"
+                    android:text="@string/activar"
+                    app:backgroundTint="@color/violeta" />
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/desactivar"
-                    style="@style/BotonSensorFitContorno"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:text="@string/titulo_desactivar"
-                    android:layout_weight="1"
-                    android:layout_marginStart="10dp"
-                    android:enabled="false" />
+                    android:id="@+id/reiniciar" style="@style/Secundario"
+                    android:text="@string/reiniciar"
+                    android:textColor="@color/violeta" />
             </LinearLayout>
-
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/reiniciar"
-                style="@style/BotonSensorFitContorno"
+                android:id="@+id/datos" style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="@string/titulo_reiniciar_proximidad"
-                android:layout_marginTop="2dp"
-                android:enabled="false" />
+                android:minHeight="48dp"
+                android:text="@string/datos"
+                app:icon="@drawable/ic_avanzar"
+                app:iconGravity="textEnd" />
+            <LinearLayout style="@style/Panel"
+                android:id="@+id/panel"
+                android:visibility="gone">
+                <TextView
+                    android:id="@+id/lecturas" style="@style/Cuerpo" />
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/palma"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/modo_palma"
+                    android:saveEnabled="false" />
+            </LinearLayout>
         </LinearLayout>
     </androidx.constraintlayout.widget.ConstraintLayout>
 </ScrollView>
