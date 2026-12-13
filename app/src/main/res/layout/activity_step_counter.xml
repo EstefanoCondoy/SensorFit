@@ -1,0 +1,355 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fillViewport="true"
+    android:scrollbarStyle="outsideInset"
+    tools:context=".StepCounterActivity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="24dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="560dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/volver"
+                style="@style/BotonSensorFitVolver"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/volver_menu" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/titulo_pasos"
+                android:textAppearance="@style/TextoSensorFitTitulo"
+                android:layout_marginBottom="12dp"
+                android:accessibilityHeading="true" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/TarjetaSensorFit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/pasos_pausado"
+                        android:textAppearance="@style/TextoSensorFitSeccion"
+                        android:id="@+id/estadoPasos"
+                        android:gravity="center"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="@color/celeste" />
+
+                    <FrameLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="12dp">
+
+                        <com.google.android.material.progressindicator.CircularProgressIndicator
+                            android:id="@+id/progresoMeta"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:indeterminate="false"
+                            app:indicatorColor="@color/verde"
+                            app:indicatorInset="5dp"
+                            app:indicatorSize="184dp"
+                            app:trackColor="@color/borde"
+                            app:trackCornerRadius="5dp"
+                            app:trackThickness="10dp" />
+
+                        <LinearLayout
+                            android:layout_width="150dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_gravity="center"
+                            android:gravity="center_horizontal">
+
+                            <ImageView
+                                android:importantForAccessibility="no"
+                                android:src="@drawable/ic_caminar"
+                                android:id="@+id/iconoCaminata"
+                                android:layout_width="27dp"
+                                android:layout_height="27dp" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/cero"
+                                android:textAppearance="@style/TextoSensorFitDato"
+                                android:id="@+id/totalPasos"
+                                android:gravity="center"
+                                android:maxLines="1"
+                                android:textSize="44sp"
+                                android:autoSizeMaxTextSize="44sp"
+                                android:autoSizeMinTextSize="20sp"
+                                android:autoSizeStepGranularity="1sp"
+                                android:autoSizeTextType="uniform" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/pasos_hoy"
+                                android:textAppearance="@style/TextoSensorFitCuerpo"
+                                android:gravity="center" />
+                        </LinearLayout>
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textAppearance="@style/TextoSensorFitSeccion"
+                        android:id="@+id/porcentajeMeta"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:textColor="@color/verde" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/meta_diaria"
+                        android:textAppearance="@style/TextoSensorFitCuerpo"
+                        android:gravity="center" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/iniciar"
+                    style="@style/BotonSensorFit"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/titulo_iniciar"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pausar"
+                    style="@style/BotonSensorFitContorno"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/titulo_pausar"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:enabled="false" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/reiniciar"
+                style="@style/BotonSensorFitContorno"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/titulo_reiniciar_pasos"
+                android:layout_marginTop="2dp"
+                android:enabled="false" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_weight="1"
+                    android:background="@drawable/fondo_dato"
+                    android:gravity="center_horizontal"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="10dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/distancia_estimada"
+                        android:textAppearance="@style/TextoSensorFitCuerpo"
+                        android:gravity="center" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sin_lectura"
+                        android:textAppearance="@style/TextoSensorFitDato"
+                        android:id="@+id/distancia"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:textSize="18sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/fondo_dato"
+                    android:gravity="center_horizontal"
+                    android:paddingHorizontal="8dp"
+                    android:paddingVertical="10dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/calorias_estimadas"
+                        android:textAppearance="@style/TextoSensorFitCuerpo"
+                        android:gravity="center" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sin_lectura"
+                        android:textAppearance="@style/TextoSensorFitDato"
+                        android:id="@+id/calorias"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:textSize="18sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/TarjetaSensorFit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="14dp">
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/titulo_aceleracion"
+                        android:textAppearance="@style/TextoSensorFitSeccion"
+                        android:accessibilityHeading="true" />
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal"
+                        android:baselineAligned="false"
+                        android:layout_marginTop="10dp">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_weight="1"
+                            android:background="@drawable/fondo_dato"
+                            android:gravity="center_horizontal"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="10dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/eje_x"
+                                android:textAppearance="@style/TextoSensorFitCuerpo"
+                                android:gravity="center" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/sin_lectura"
+                                android:textAppearance="@style/TextoSensorFitDato"
+                                android:id="@+id/ejeX"
+                                android:layout_marginTop="2dp"
+                                android:gravity="center"
+                                android:textSize="16sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/fondo_dato"
+                            android:gravity="center_horizontal"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="10dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/eje_y"
+                                android:textAppearance="@style/TextoSensorFitCuerpo"
+                                android:gravity="center" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/sin_lectura"
+                                android:textAppearance="@style/TextoSensorFitDato"
+                                android:id="@+id/ejeY"
+                                android:layout_marginTop="2dp"
+                                android:gravity="center"
+                                android:textSize="16sp" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:background="@drawable/fondo_dato"
+                            android:gravity="center_horizontal"
+                            android:paddingHorizontal="8dp"
+                            android:paddingVertical="10dp">
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/eje_z"
+                                android:textAppearance="@style/TextoSensorFitCuerpo"
+                                android:gravity="center" />
+
+                            <TextView
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:text="@string/sin_lectura"
+                                android:textAppearance="@style/TextoSensorFitDato"
+                                android:id="@+id/ejeZ"
+                                android:layout_marginTop="2dp"
+                                android:gravity="center"
+                                android:textSize="16sp" />
+                        </LinearLayout>
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
