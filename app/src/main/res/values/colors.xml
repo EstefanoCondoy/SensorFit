@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fondo">#0B1525</color>
+    <color name="superficie">#132238</color>
+    <color name="superficie_interna">#192C45</color>
+    <color name="borde">#2B4460</color>
+    <color name="texto">#F3F8FF</color>
+    <color name="texto_secundario">#B4C6DD</color>
+    <color name="celeste">#83DFFF</color>
+    <color name="verde">#75E8BF</color>
+    <color name="alerta">#FF8E9B</color>
+    <color name="tinta">#071F2A</color>
+    <color name="fondo_celeste">#1A3851</color>
+    <color name="fondo_verde">#17403F</color>
+    <color name="fondo_hero_inicio">#193853</color>
+    <color name="fondo_hero_fin">#12243A</color>
+</resources>
