@@ -41,6 +41,31 @@
                 android:layout_marginBottom="12dp"
                 android:accessibilityHeading="true" />
 
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/selectorModo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="12dp"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/modoProximidad"
+                    style="@style/BotonSensorFitContorno"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/modo_proximidad" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/modoPalma"
+                    style="@style/BotonSensorFitContorno"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/modo_palma" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+
             <com.google.android.material.card.MaterialCardView
                 style="@style/TarjetaSensorFit"
                 android:layout_width="match_parent"
@@ -94,6 +119,7 @@
                         android:textColor="@color/celeste" />
 
                     <TextView
+                        android:id="@+id/etiquetaLectura"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/distancia_sensor"
@@ -110,6 +136,7 @@
                         android:gravity="center" />
 
                     <TextView
+                        android:id="@+id/notaSensor"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:text="@string/nota_proximidad"
@@ -131,6 +158,7 @@
                 android:paddingVertical="10dp">
 
                 <TextView
+                    android:id="@+id/etiquetaTotal"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:text="@string/acercamientos"

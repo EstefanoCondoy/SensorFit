@@ -16,6 +16,7 @@
     <string name="titulo_activar">Activar</string>
     <string name="titulo_desactivar">Desactivar</string>
     <string name="titulo_reiniciar_proximidad">Reiniciar acercamientos</string>
+    <string name="titulo_reiniciar_palmas">Reiniciar palmas</string>
     <string name="pasos_hoy">Pasos de hoy</string>
     <string name="meta_diaria">Meta diaria · 10.000 pasos</string>
     <string name="porcentaje_meta">%1$d %% de la meta</string>
@@ -42,6 +43,17 @@
     <string name="valor_cm">%1$s cm</string>
     <string name="nota_proximidad">Algunos teléfonos solo reportan dos valores: cercano y lejano.</string>
     <string name="acercamientos">Acercamientos</string>
+    <string name="modo_proximidad">Proximidad</string>
+    <string name="modo_palma">Palma (luz)</string>
+    <string name="luz_ambiental">Luz ambiental</string>
+    <string name="valor_lux">%1$s lx</string>
+    <string name="nota_palma">Activa con la parte superior libre y con luz. Al ver «Sensor descubierto», cúbrela con la palma. Si cambia la iluminación del lugar, desactiva y vuelve a activar.</string>
+    <string name="palma_esperando">Midiendo la luz de referencia</string>
+    <string name="palma_poca_luz">Hace falta más luz</string>
+    <string name="sensor_descubierto">Sensor descubierto</string>
+    <string name="palma_detectada">Palma detectada</string>
+    <string name="palmas_detectadas">Palmas detectadas</string>
+    <string name="luz_ausente">Este dispositivo no dispone de sensor de luz ambiental.</string>
     <string name="total_acercamientos">%1$d</string>
     <string name="cero">0</string>
     <string name="sin_lectura">—</string>

@@ -10,6 +10,8 @@ SensorFit es una aplicación Android para la **Tarea 06 · Sensores**. Permite c
 | Contador de pasos | Muestra los pasos de hoy, el avance hacia 10.000, los ejes X, Y y Z y dos estimaciones. Permite iniciar, pausar y reiniciar el conteo. |
 | Detector de proximidad | Muestra el estado, el valor en centímetros y los acercamientos de la sesión. Cambia a rojo al detectar un objeto cercano, a verde al detectarlo lejano y vibra brevemente en cada acercamiento nuevo. |
 
+Dentro de **Detector de proximidad** también está el modo opcional **Palma (luz)**. Selecciónalo, pulsa **Activar** con la parte superior de la pantalla libre y espera a que aparezca «Sensor descubierto». Cubre esa zona con la palma hasta que aparezca «Palma detectada» y retírala para volver a intentarlo. Este modo usa `TYPE_LIGHT`, muestra lux y registra cada caída marcada de luz, que también puede producirse al hacer sombra. Si cambia la iluminación del lugar, desactívalo y vuelve a activarlo con el teléfono descubierto.
+
 ## Abrir y ejecutar en Android Studio
 
 1. Abre la carpeta raíz `SensorFit` desde **File > Open**. Es la que contiene `settings.gradle.kts` y `gradlew.bat`.
@@ -83,7 +85,7 @@ Las Activities usan `SensorManager` y reciben mediciones mediante `SensorEventLi
 3. Abre **Detector de proximidad**, deja el sensor descubierto y pulsa **Activar**. Acerca la mano a la zona superior de la pantalla. Comprueba el cambio a rojo, la vibración y que el total aumenta una sola vez mientras mantienes la mano cerca.
 4. Retira la mano para volver al verde. Acércala nuevamente para sumar otra detección. Prueba los botones de reinicio y desactivación.
 
-Las pruebas unitarias del detector de pasos pueden ejecutarse con `.\gradlew.bat :app:testDebugUnitTest`.
+Las pruebas unitarias de los detectores de pasos y de palma pueden ejecutarse con `.\gradlew.bat :app:testDebugUnitTest`.
 
 ## Archivos principales
 
