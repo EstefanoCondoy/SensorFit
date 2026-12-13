@@ -14,6 +14,8 @@ class MainActivity : AppCompatActivity() {
         vista.tarjetaPasos.setOnClickListener {
             startActivity(Intent(this, StepCounterActivity::class.java))
         }
-        vista.tarjetaProximidad.isEnabled = false
+        vista.tarjetaProximidad.setOnClickListener {
+            startActivity(Intent(this, ProximityActivity::class.java))
+        }
     }
 }

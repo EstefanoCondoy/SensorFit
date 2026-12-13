@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/fondo"
+    android:fillViewport="true"
+    android:scrollbarStyle="outsideInset"
+    tools:context=".ProximityActivity">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="22dp"
+            android:paddingTop="12dp"
+            android:paddingBottom="24dp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintWidth_max="560dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/volver"
+                style="@style/BotonSensorFitVolver"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/volver_menu" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/titulo_proximidad"
+                android:textAppearance="@style/TextoSensorFitTitulo"
+                android:layout_marginBottom="12dp"
+                android:accessibilityHeading="true" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="@style/TarjetaSensorFit"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:gravity="center_horizontal"
+                    android:padding="16dp">
+
+                    <FrameLayout
+                        android:layout_width="176dp"
+                        android:layout_height="176dp"
+                        android:importantForAccessibility="noHideDescendants">
+
+                        <ImageView
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ondas_fijas"
+                            android:id="@+id/ondasFijas"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent" />
+
+                        <ImageView
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/onda_animada"
+                            android:id="@+id/ondaAnimada"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:alpha="0" />
+
+                        <ImageView
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/ic_proximidad"
+                            android:id="@+id/iconoProximidad"
+                            android:layout_width="54dp"
+                            android:layout_height="54dp"
+                            android:layout_gravity="center" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/proximidad_inactivo"
+                        android:textAppearance="@style/TextoSensorFitDato"
+                        android:id="@+id/estadoProximidad"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center"
+                        android:accessibilityLiveRegion="polite"
+                        android:textColor="@color/celeste" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/distancia_sensor"
+                        android:textAppearance="@style/TextoSensorFitCuerpo"
+                        android:layout_marginTop="8dp"
+                        android:gravity="center" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/sin_lectura"
+                        android:textAppearance="@style/TextoSensorFitDato"
+                        android:id="@+id/lecturaProximidad"
+                        android:gravity="center" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/nota_proximidad"
+                        android:textAppearance="@style/TextoSensorFitCuerpo"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/fondo_dato"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="16dp"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/acercamientos"
+                    android:textAppearance="@style/TextoSensorFitSeccion"
+                    android:layout_weight="1" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/cero"
+                    android:textAppearance="@style/TextoSensorFitDato"
+                    android:id="@+id/totalAcercamientos"
+                    android:layout_marginStart="10dp"
+                    android:textColor="@color/celeste" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="false"
+                android:layout_marginTop="12dp">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/activar"
+                    style="@style/BotonSensorFit"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/titulo_activar"
+                    android:layout_weight="1" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/desactivar"
+                    style="@style/BotonSensorFitContorno"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:text="@string/titulo_desactivar"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:enabled="false" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/reiniciar"
+                style="@style/BotonSensorFitContorno"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/titulo_reiniciar_proximidad"
+                android:layout_marginTop="2dp"
+                android:enabled="false" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+</ScrollView>
