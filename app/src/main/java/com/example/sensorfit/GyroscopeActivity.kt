@@ -21,8 +21,15 @@ class GyroscopeActivity : AppCompatActivity(), SensorEventListener {
     private lateinit var vista: ActivityGyroscopeBinding
     private lateinit var motor: DodgeGameEngine
     private val gestor by lazy { getSystemService(SensorManager::class.java) }
-    private val sensor by lazy { gestor?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) }
-    private val detector = DetectorGiroscopio()
+    private val sensor by lazy {
+        gestor?.getDefaultSensor(Sensor.TYPE_GYROSCOPE)
+            ?: gestor?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)
+    }
+    private val detectorGiro = DetectorGiroscopio()
+    private val detectorInclinacion = DetectorInclinacion()
+    private val usaAcelerometro get() = sensor?.type == Sensor.TYPE_ACCELEROMETER
+    private val calibrado get() = if (usaAcelerometro) detectorInclinacion.calibrado else detectorGiro.calibrado
+    private val carrilActual get() = if (usaAcelerometro) detectorInclinacion.carril else detectorGiro.carril
     private var registrado = false
     private var error = false
 
@@ -72,17 +79,20 @@ class GyroscopeActivity : AppCompatActivity(), SensorEventListener {
     }
 
     private fun sensibilidad(valor: Float) {
-        detector.umbral = 15f - valor
+        val umbral = 15f - valor
+        detectorGiro.umbral = umbral
+        detectorInclinacion.umbral = umbral
         vista.sensibilidad.text =
-            getString(R.string.sensibilidad, valor.toInt(), detector.umbral.toInt())
+            getString(R.string.sensibilidad, valor.toInt(), umbral.toInt())
         vista.ajuste.contentDescription = vista.sensibilidad.text
     }
 
     private fun calibrar(nueva: Boolean) {
-        val gyro = sensor ?: return
-        detector.reiniciar()
+        val entrada = sensor ?: return
+        detectorGiro.reiniciar()
+        detectorInclinacion.reiniciar()
         vista.juego.destino = 0
-        if (!registrado) registrado = gestor?.registerListener(this, gyro, 16_667) == true
+        if (!registrado) registrado = gestor?.registerListener(this, entrada, 16_667) == true
         error = !registrado
         if (registrado) {
             if (nueva) {
@@ -127,17 +137,22 @@ class GyroscopeActivity : AppCompatActivity(), SensorEventListener {
     }
 
     override fun onSensorChanged(event: SensorEvent) {
-        if (!registrado || event.sensor.type != Sensor.TYPE_GYROSCOPE || event.values.size < 3)
+        if (!registrado || event.sensor.type != sensor?.type || event.values.size < 3)
             return
         if (motor.fase == Fase.FIN) return
         val (a, b, c) = event.values
-        if (!detector.muestra(a, b, c, event.timestamp)) return
+        val valida = if (usaAcelerometro) {
+            detectorInclinacion.muestra(a, b, c, event.timestamp)
+        } else {
+            detectorGiro.muestra(a, b, c, event.timestamp)
+        }
+        if (!valida) return
         ultimaMuestra = ahora
         x = a
         y = b
         z = c
-        vista.juego.destino = detector.carril
-        if (detector.calibrado) motor.listo() else motor.recalibrar()
+        vista.juego.destino = carrilActual
+        if (calibrado) motor.listo() else motor.recalibrar()
     }
 
     override fun onAccuracyChanged(sensor: Sensor, accuracy: Int) = Unit
@@ -181,15 +196,18 @@ class GyroscopeActivity : AppCompatActivity(), SensorEventListener {
             instruccion.actualizarTexto(
                 when {
                     sensor == null -> R.string.sin_giro
+                    error && usaAcelerometro -> R.string.error_inclinacion
                     error -> R.string.error_giro
+                    fase == Fase.CALIBRANDO && usaAcelerometro -> R.string.calibrar_inclinacion
                     fase == Fase.CALIBRANDO -> R.string.quieto
                     fase == Fase.JUEGO -> R.string.esquiva
+                    usaAcelerometro -> R.string.inclinar
                     else -> R.string.girar
                 }
             )
             if (panel.isVisible || !registrado) {
                 val carril =
-                    when (detector.carril) {
+                    when (carrilActual) {
                         -1 -> "Izquierdo"
                         1 -> "Derecho"
                         else -> "Central"
@@ -197,18 +215,25 @@ class GyroscopeActivity : AppCompatActivity(), SensorEventListener {
                 val estado =
                     when {
                         !registrado -> "Inactivo"
-                        detector.calibrado -> "Calibrado"
+                        calibrado -> "Calibrado"
                         else -> "Calibrando"
                     }
                 lecturas.actualizarTexto(
                     listOfNotNull(
-                            disponibilidad(R.string.giroscopio, sensor != null),
+                            disponibilidad(
+                                if (usaAcelerometro) R.string.acelerometro else R.string.giroscopio,
+                                sensor != null,
+                            ),
                             sensor?.name,
                             "$estado · Carril $carril",
-                            "Giro relativo ${detector.grados.lectura()}°",
-                            "Velocidad angular en rad/s",
+                            if (usaAcelerometro) {
+                                getString(R.string.inclinacion_relativa, detectorInclinacion.grados.lectura())
+                            } else {
+                                "Giro relativo ${detectorGiro.grados.lectura()}°"
+                            },
+                            getString(if (usaAcelerometro) R.string.aceleracion else R.string.velocidad_angular),
                             getString(R.string.ejes, x.lectura(), y.lectura(), z.lectura()),
-                            "Sesgo Z ${detector.sesgo.lectura()} rad/s",
+                            if (usaAcelerometro) null else "Sesgo Z ${detectorGiro.sesgo.lectura()} rad/s",
                         )
                         .joinToString("\n")
                 )

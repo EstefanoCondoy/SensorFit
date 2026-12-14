@@ -57,14 +57,16 @@ internal class DetectorGiroscopio {
         val previa = filtrada
         filtrada += (entrada - filtrada) * dt / (0.025f + dt)
         grados -= (previa + filtrada) * 0.5f * dt * 57.29578f
-        carril =
-            when {
-                grados >= umbral -> 1
-                grados <= -umbral -> -1
-                grados > umbral * 0.6f && carril == 1 -> 1
-                grados < -umbral * 0.6f && carril == -1 -> -1
-                else -> 0
-            }
+        carril = carrilSegunAngulo(grados, umbral, carril)
         return true
     }
 }
+
+internal fun carrilSegunAngulo(grados: Float, umbral: Float, carrilActual: Int): Int =
+    when {
+        grados >= umbral -> 1
+        grados <= -umbral -> -1
+        grados > umbral * 0.6f && carrilActual == 1 -> 1
+        grados < -umbral * 0.6f && carrilActual == -1 -> -1
+        else -> 0
+    }

@@ -50,7 +50,13 @@
     <string name="vidas">Vidas  %1$d</string>
     <string name="puntos">Puntos  %1$d</string>
     <string name="marcador">Récord %1$d  ·  Nivel %2$d  ·  Esquivas %3$d</string>
-    <string name="sin_giro">Giroscopio no disponible. Este juego requiere un giroscopio.</string>
+    <string name="sin_giro">Dodge necesita un giroscopio o un acelerómetro disponible.</string>
     <string name="error_giro">Sin señal del giroscopio. Vuelve a intentarlo.</string>
+    <string name="control_inclinacion">Acelerómetro · Control por inclinación</string>
+    <string name="inclinar">Inclina el teléfono hacia la izquierda o la derecha. Control por acelerómetro.</string>
+    <string name="calibrar_inclinacion">Sostén el teléfono en vertical y quieto para calibrar.</string>
+    <string name="inclinacion_relativa">Inclinación relativa %1$s°</string>
+    <string name="velocidad_angular">Velocidad angular en rad/s</string>
+    <string name="error_inclinacion">Sin señal del acelerómetro. Vuelve a intentarlo.</string>
     <string name="esquiva">Sal de los carriles señalados. Endereza el teléfono para volver al centro.</string>
 </resources>

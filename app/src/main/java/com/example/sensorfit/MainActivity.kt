@@ -26,7 +26,14 @@ class MainActivity : AppCompatActivity() {
                         estado(R.string.luz, Sensor.TYPE_LIGHT),
                     )
                     .joinToString("\n")
-            sensor2.text = estado(R.string.giroscopio, Sensor.TYPE_GYROSCOPE)
+            sensor2.text = if (
+                gestor?.getDefaultSensor(Sensor.TYPE_GYROSCOPE) == null &&
+                gestor?.getDefaultSensor(Sensor.TYPE_ACCELEROMETER) != null
+            ) {
+                getString(R.string.control_inclinacion)
+            } else {
+                estado(R.string.giroscopio, Sensor.TYPE_GYROSCOPE)
+            }
             tarjeta0.setOnClickListener {
                 startActivity(Intent(this@MainActivity, StepCounterActivity::class.java))
             }
